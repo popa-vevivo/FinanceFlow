@@ -9,9 +9,8 @@ binaries = []
 hiddenimports = []
 tmp_ret = collect_all('customtkinter')
 datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
-for package in ('matplotlib','numpy','Pillow','openpyxl','et-xmlfile','packaging',
-                'contourpy','cycler','fonttools','kiwisolver','pyparsing','python-dateutil','six','darkdetect'):
-    datas += copy_metadata(package)
+for package in ('customtkinter','matplotlib','openpyxl'):
+    datas += copy_metadata(package, recursive=True)
 python_license = Path(sys.base_prefix) / 'LICENSE.txt'
 if python_license.exists():
     datas.append((str(python_license), 'licenses'))
