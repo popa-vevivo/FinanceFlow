@@ -74,4 +74,8 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    import sys
+    if '--self-test' in sys.argv:
+        from financeflow.self_test import main as self_test_main
+        raise SystemExit(self_test_main(sys.argv[1:]))
     main()

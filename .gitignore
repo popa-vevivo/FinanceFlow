@@ -225,3 +225,5 @@ __marimo__/
 *.db-shm
 *.xlsx
 financeflow-kaggle-output/
+.buildenv/
+artifacts/

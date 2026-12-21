@@ -1,11 +1,20 @@
 # -*- mode: python ; coding: utf-8 -*-
 from PyInstaller.utils.hooks import collect_all
+from PyInstaller.utils.hooks import copy_metadata
+from pathlib import Path
+import sys
 
 datas = []
 binaries = []
 hiddenimports = []
 tmp_ret = collect_all('customtkinter')
 datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
+for package in ('matplotlib','numpy','Pillow','openpyxl','et-xmlfile','packaging',
+                'contourpy','cycler','fonttools','kiwisolver','pyparsing','python-dateutil','six','darkdetect'):
+    datas += copy_metadata(package)
+python_license = Path(sys.base_prefix) / 'LICENSE.txt'
+if python_license.exists():
+    datas.append((str(python_license), 'licenses'))
 
 
 a = Analysis(
@@ -32,7 +41,7 @@ exe = EXE(
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
-    upx=True,
+    upx=False,
     console=False,
     disable_windowed_traceback=False,
     argv_emulation=False,
@@ -45,7 +54,7 @@ coll = COLLECT(
     a.binaries,
     a.datas,
     strip=False,
-    upx=True,
+    upx=False,
     upx_exclude=[],
     name='FinanceFlow',
 )
