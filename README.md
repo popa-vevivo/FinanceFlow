@@ -72,4 +72,4 @@ python main.py
 
 ---
 
-Автор — **Багдан / vevivo**. [Другие проекты](https://github.com/popa-vevivo) · [Vevivo Studio](https://vevivo.cc.cd) · [Telegram](https://t.me/vevivo_studio)
+Автор — **Багдан / vevivo**. [Другие проекты](https://github.com/popa-vevivo) · [Vevivo Studio](https://vevivo.cc.cd) · [Telegram](https://t.me/vevivo_studio) · [vevivo @vevivo](https://vevivo.calmcivet257.chatgpt.site/app#user=vevivo)
