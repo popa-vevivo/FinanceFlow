@@ -36,7 +36,7 @@ class YearMonth:
     def __post_init__(self) -> None:
         year_is_valid = date.min.year <= self.year <= date.max.year
         if not year_is_valid or not 1 <= self.month <= 12:
-            raise ValidationError("Месяц выходит за пределы допустимого диапазона.")
+            raise ValidationError('month_error')
 
     @classmethod
     def today(cls) -> YearMonth:
