@@ -5,6 +5,7 @@ import customtkinter as ctk
 from financeflow.domain.entities import TransactionType
 from financeflow.domain.errors import FinanceFlowError
 from financeflow.services.currency_service import CurrencyService
+from financeflow.services.i18n import CAT_KEYS
 from financeflow.ui import theme
 
 
@@ -73,7 +74,7 @@ class Form(ctk.CTkToplevel):
 
 class TransactionForm(Form):
     def __init__(self, app):
-        super().__init__(app,app.i18n.t('new_transaction'),630)
+        super().__init__(app,app.i18n.t('new_transaction'),690)
         self.kind_labels = {app.i18n.t('expense_single'):TransactionType.EXPENSE,
                             app.i18n.t('income_single'):TransactionType.INCOME}
         self.selector = ctk.CTkSegmentedButton(self,values=list(self.kind_labels),height=38,
@@ -90,6 +91,11 @@ class TransactionForm(Form):
         self.category.pack(fill='x',padx=28)
         self.day = self.entry(self.t('date')+' · DD.MM.YYYY',date.today().strftime('%d.%m.%Y'))
         self.note = self.entry(self.t('note'))
+        self.suggestion_button = ctk.CTkButton(self,text=self.t('suggest_category'),
+            command=self._apply_suggestion,height=34,font=theme.font(12),fg_color=theme.ACCENT_SOFT,
+            hover_color=theme.HOVER_SURFACE,text_color=theme.TEXT_PRIMARY,state='disabled')
+        self.suggestion_button.pack(fill='x',padx=28,pady=(12,0))
+        self.note.bind('<KeyRelease>',lambda event:self._refresh_suggestion())
         self.buttons()
         self._categories()
         self.amount.focus_set()
@@ -97,8 +103,27 @@ class TransactionForm(Form):
     def _categories(self,_value=None):
         kind = self.kind_labels[self.selector.get()]
         self.category_ids = {self.i18n.category(c.name):c.id for c in self.app.categories.list_for_kind(kind)}
+        self.model_categories = {CAT_KEYS[c.name]:self.i18n.category(c.name)
+            for c in self.app.categories.list_for_kind(kind) if c.name in CAT_KEYS}
         self.category.configure(values=list(self.category_ids))
         self.category.set(next(iter(self.category_ids)))
+        self._refresh_suggestion()
+
+    def _refresh_suggestion(self):
+        self.suggested_category = None
+        text = self.t('suggest_category')
+        if self.kind_labels[self.selector.get()] is TransactionType.EXPENSE and self.note.get().strip():
+            guess = self.app.suggestions.predict(self.note.get())
+            if guess and guess.category in self.model_categories:
+                self.suggested_category = self.model_categories[guess.category]
+                text = self.t('suggestion_use',category=self.suggested_category)
+            else:
+                text = self.t('suggestion_none')
+        self.suggestion_button.configure(text=text,state='normal' if self.suggested_category else 'disabled')
+
+    def _apply_suggestion(self):
+        if self.suggested_category:
+            self.category.set(self.suggested_category)
 
     def save(self):
         transaction = self.app.transactions.add_transaction(
