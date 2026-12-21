@@ -21,6 +21,7 @@ from financeflow.services.currency_service import CurrencyService
 from financeflow.services.export_service import ExportService
 from financeflow.services.i18n import I18n, LANGUAGE_NAMES
 from financeflow.services.settings_service import CURRENCIES
+from financeflow.services.suggestion_service import SuggestionService
 from financeflow.ui import theme
 from financeflow.ui.dialogs.forms import TransactionForm, GoalForm, TransferForm
 
@@ -34,6 +35,7 @@ class FinanceFlowApp(ctk.CTk):
         self.transactions, self.categories, self.analytics = transactions, categories, analytics
         self.goals, self.settings = goals, settings
         self.i18n = I18n(settings.language)
+        self.suggestions = SuggestionService(settings)
         self.money = CurrencyService(settings.rate_cache())
         try:
             self.money.select(settings.currency)
@@ -457,6 +459,46 @@ class FinanceFlowApp(ctk.CTk):
                    justify='left').pack(fill='x',padx=24,pady=(0,14))
         self.button(report,t('export'),lambda:self.show_page('reports'),width=190).pack(
             anchor='w',padx=24,pady=(0,20))
+
+        smart = self.panel(scroll)
+        smart.grid(row=3,column=0,sticky='ew',padx=2,pady=(0,16))
+        self.label(smart,t('smart_categories'),17,True).pack(fill='x',padx=24,pady=(20,8))
+        self.label(smart,t('imported_model' if self.suggestions.imported else 'demo_model'),12,
+                   color=theme.TEXT_SECONDARY).pack(fill='x',padx=24)
+        self.label(smart,t('suggestion_hint'),12,color=theme.TEXT_SECONDARY,wraplength=720,
+                   justify='left').pack(fill='x',padx=24,pady=(8,12))
+        enabled = tk.IntVar(value=int(self.suggestions.enabled))
+        ctk.CTkSwitch(smart,text=t('enable_suggestions'),variable=enabled,
+                      command=lambda:self.settings.set('category_suggestions',str(enabled.get())),
+                      font=theme.font(13),text_color=theme.TEXT_PRIMARY,progress_color=theme.ACCENT).pack(
+                          anchor='w',padx=24,pady=(0,16))
+        actions = ctk.CTkFrame(smart,fg_color='transparent')
+        actions.pack(fill='x',padx=24,pady=(0,14))
+        self.button(actions,t('import_model'),self._import_model,width=220).pack(side='left',padx=(0,12))
+        self.button(actions,t('restore_demo'),self._reset_model,secondary=True,width=210).pack(side='left')
+        self.button(smart,t('kaggle_guide'),self._open_kaggle_guide,secondary=True,width=300).pack(
+            anchor='w',padx=24,pady=(0,20))
+
+    def _import_model(self):
+        path = filedialog.askopenfilename(parent=self,filetypes=[('FinanceFlow model','*.json')])
+        if not path:
+            return
+        try:
+            self.suggestions.import_model(path)
+            self.show_page('settings')
+            self.toast(self.i18n.t('model_imported'))
+        except (OSError,ValueError,TypeError,KeyError,RecursionError):
+            logger.warning('Could not import category model')
+            self.toast(self.i18n.t('model_invalid'),error=True)
+
+    def _reset_model(self):
+        self.suggestions.reset()
+        self.show_page('settings')
+        self.toast(self.i18n.t('saved'))
+
+    def _open_kaggle_guide(self):
+        import webbrowser
+        webbrowser.open('https://github.com/popa-vevivo/FinanceFlow/blob/main/notebooks/README.md')
 
     def _preference_row(self,panel,row,title,values,current,command):
         self.label(panel,title,14,True).grid(row=row,column=0,sticky='w',padx=24,pady=20)
