@@ -1,47 +1,43 @@
-"""Design tokens and presentation helpers shared by all UI modules."""
-
+"""Design tokens shared by the desktop views."""
 from decimal import Decimal
 from functools import lru_cache
-
 import customtkinter as ctk
 
-from financeflow.config import CURRENCY_SYMBOL
-
-BACKGROUND = "#F7F7F8"
-SURFACE = "#FFFFFF"
-HOVER_SURFACE = "#F3F4F6"
-BORDER = "#E5E7EB"
-
-TEXT_PRIMARY = "#111827"
-TEXT_SECONDARY = "#6B7280"
-ON_COLOR = "#FFFFFF"
-
-ACCENT = "#4F46E5"
-ACCENT_HOVER = "#4338CA"
-ACCENT_SOFT = "#C7D2FE"
-
-INCOME = "#047857"
-EXPENSE = "#B91C1C"
-DANGER = "#B91C1C"
-DANGER_HOVER = "#991B1B"
-
-SUCCESS_SURFACE = "#065F46"
-ERROR_SURFACE = "#991B1B"
-
-CARD_CORNER_RADIUS = 12
+PALETTES = {
+    'light': dict(BACKGROUND='#F4F5FA', SURFACE='#FFFFFF', HOVER_SURFACE='#EEF0F8',
+                  BORDER='#E5E8F1', TEXT_PRIMARY='#19213A', TEXT_SECONDARY='#798299',
+                  ACCENT_SOFT='#ECEAFE'),
+    'dark': dict(BACKGROUND='#111522', SURFACE='#1B2133', HOVER_SURFACE='#282F46',
+                 BORDER='#30384F', TEXT_PRIMARY='#F0F2FC', TEXT_SECONDARY='#A6B0C7',
+                 ACCENT_SOFT='#353059'),
+}
+SIDEBAR = '#171C35'
+SIDEBAR_TEXT = '#A4AEC9'
+ON_COLOR = '#FFFFFF'
+ACCENT = '#7160EF'
+ACCENT_HOVER = '#5E4DD8'
+INCOME = '#16A180'
+EXPENSE = '#E16B7F'
+DANGER = '#CC526D'
+DANGER_HOVER = '#AC3C55'
+SUCCESS_SURFACE = '#166D5D'
+ERROR_SURFACE = '#9D3652'
+CARD_CORNER_RADIUS = 18
 
 
-def apply_global_theme() -> None:
-    ctk.set_appearance_mode("light")
-    ctk.set_default_color_theme("blue")
+def apply_global_theme(mode='light'):
+    globals().update(PALETTES[mode])
+    ctk.set_appearance_mode(mode)
+    ctk.set_default_color_theme('blue')
 
 
 @lru_cache(maxsize=None)
-def font(size: int, weight: str = "normal") -> ctk.CTkFont:
-    """Return a cached font. Must be called after the root window exists."""
-    return ctk.CTkFont(size=size, weight=weight)
+def font(size, weight='normal'):
+    return ctk.CTkFont(family='Roboto', size=size, weight=weight)
 
 
 def format_money(amount: Decimal) -> str:
-    formatted_number = f"{amount:,.2f}".replace(",", "\u00a0").replace("-", "\u2212")
-    return f"{formatted_number}\u00a0{CURRENCY_SYMBOL}"
+    return f'{amount:,.2f}'.replace(',', '\u00a0').replace('-', '−') + ' UZS'
+
+
+globals().update(PALETTES['light'])

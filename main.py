@@ -14,6 +14,8 @@ from financeflow.domain.errors import FinanceFlowError
 from financeflow.services.analytics_service import AnalyticsService
 from financeflow.services.category_service import CategoryService
 from financeflow.services.transaction_service import TransactionService
+from financeflow.services.goal_service import GoalService
+from financeflow.services.settings_service import SettingsService
 from financeflow.ui import theme
 from financeflow.ui.app import FinanceFlowApp
 
@@ -54,16 +56,18 @@ def main() -> None:
 
         category_service = CategoryService(category_repository)
         category_service.ensure_defaults()
-        transaction_service = TransactionService(transaction_repository, category_repository)
+        goal_service = GoalService(database.connection)
+        settings_service = SettingsService(database.connection)
+        transaction_service = TransactionService(transaction_repository, category_repository, goal_service)
         analytics_service = AnalyticsService(transaction_repository)
     except FinanceFlowError as error:
         logger.exception("Application failed to start")
         show_fatal_error(f"Не удалось запустить приложение.\n\n{error}")
         return
 
-    theme.apply_global_theme()
-    app = FinanceFlowApp(transaction_service, category_service, analytics_service)
     try:
+        app = FinanceFlowApp(transaction_service, category_service, analytics_service,
+                             goal_service, settings_service)
         app.mainloop()
     finally:
         database.close()
